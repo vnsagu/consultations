@@ -1,0 +1,45 @@
+@model Consultations.Models.User
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <div class="auth-title">
+            Регистрация
+        </div>
+
+        <form method="post">
+
+            <input asp-for="Name"
+                   class="form-control auth-input"
+                   placeholder="Ваше имя" />
+
+            <input asp-for="Email"
+                   class="form-control auth-input"
+                   placeholder="Email" />
+
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control auth-input"
+                   placeholder="Пароль" />
+
+            <button type="submit" class="auth-btn">
+                Зарегистрироваться
+            </button>
+
+        </form>
+
+        <div class="auth-link">
+            Уже есть аккаунт?
+            <a href="/Account/Login">
+                Войти
+            </a>
+        </div>
+
+        <div class="auth-error">
+            @ViewBag.Error
+        </div>
+
+    </div>
+
+</div>

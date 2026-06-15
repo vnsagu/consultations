@@ -1,0 +1,58 @@
+@model List<Consultations.Models.Booking>
+
+<h2>Мои записи</h2>
+
+@if (!Model.Any())
+{
+    <div class="booking-empty">
+        У вас пока нет записей
+    </div>
+}
+else
+{
+    <div class="my-bookings-grid">
+
+        @foreach (var booking in Model)
+{
+    <div class="my-booking-card">
+
+        <div class="booking-teacher">
+            @booking.TeacherName
+        </div>
+
+        <div class="booking-item">
+            <b>Предмет:</b> @booking.Subject
+        </div>
+           
+
+        <div class="booking-item">
+            <b>Дата:</b> @booking.Date
+        </div>
+
+        <div class="booking-item">
+            <b>Время:</b> @booking.Time
+        </div>
+
+        <form asp-action="Delete"
+              method="post">
+
+            <input
+                type="hidden"
+                name="id"
+                value="@booking.Id" />
+
+            <button
+                type="submit"
+                class="confirm-btn">
+
+                Удалить запись
+
+            </button>
+
+        </form>
+
+    </div>
+}
+
+    </div>
+}

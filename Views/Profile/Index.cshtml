@@ -1,0 +1,386 @@
+@model Consultations.Models.User
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
+<div class="profile-page">
+
+<div class="profile-card">
+
+    <div class="avatar-section">
+
+        @if (!string.IsNullOrEmpty(Model.Avatar))
+        {
+            <img src="@Model.Avatar"
+                 class="profile-avatar" />
+        }
+        else
+        {
+            <div class="profile-avatar-letter">
+                @Model.Name.Substring(0,1).ToUpper()
+            </div>
+        }
+        <button type="button"
+                class="profile-btn"
+                onclick="openProfileModal()"
+                style="margin-top:15px;">
+
+            Сменить фото
+
+        </button>
+
+        <div id="cropModal"
+     style="
+        display:none;
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.7);
+        z-index:10001;">
+
+            <div style="
+                width:700px;
+                background:white;
+                margin:40px auto;
+                padding:20px;
+                border-radius:15px;">
+
+                <h3>Обрезка фотографии</h3>
+
+                <img id="cropImage"
+                     style="
+                        max-width:100%;
+                        display:block;">
+
+                <button id="saveCropBtn"
+                        class="btn btn-success"
+                        style="margin-top:15px;">
+
+                    Сохранить аватар
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<div class="profile-main">
+
+    <div class="profile-header">
+
+        <div class="profile-name">
+            @Model.Name
+        </div>
+
+        <button type="button"
+                class="profile-btn"
+                onclick="openProfileModal()">
+            Редактировать
+        </button>
+
+    </div>
+
+    <div class="profile-role">
+    Пользователь SmartKids
+</div>
+
+
+    @if (Model.BirthDate != null)
+    {
+        <div class="profile-info">
+            @Model.BirthDate.Value.ToString("dd.MM.yyyy")
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.About))
+    {
+        <div class="profile-about">
+            @Model.About
+        </div>
+    }
+
+</div>
+</div>
+
+
+
+<div id="profileModal"
+     style="
+        display:none;
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.7);
+        z-index:10000;">
+
+    <div style="
+        width:600px;
+        background:white;
+        margin:50px auto;
+        padding:30px;
+        border-radius:20px;">
+
+        <h2>Редактирование профиля</h2>
+        <div style="margin-bottom:20px;">
+
+            <label>Фото профиля</label>
+
+            <input type="file"
+                id="avatarInput"
+                class="form-control" />
+            <img id="avatarPreview"
+     src="@Model.Avatar"
+     style="
+        width:120px;
+        height:120px;
+        border-radius:50%;
+        object-fit:cover;
+        margin-top:15px;" />
+
+        </div>
+        <form asp-action="Save" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div style="margin-bottom:15px;">
+
+                <label>Имя</label>
+
+                <input asp-for="Name"
+                       class="form-control" />
+
+            </div>
+
+            <div style="margin-bottom:15px;">
+
+                <label>Email</label>
+
+                <input asp-for="Email"
+                       class="form-control" />
+
+            </div>
+            <div style="margin-bottom:15px;">
+
+    <label>Телефон</label>
+
+    <input asp-for="Phone"
+           class="form-control" />
+
+</div>
+
+<div style="margin-bottom:15px;">
+
+    <label>Дата рождения</label>
+
+    <input asp-for="BirthDate"
+           type="date"
+           class="form-control" />
+
+</div>
+
+<div style="margin-bottom:15px;">
+
+    <label>О себе</label>
+
+    <textarea asp-for="About"
+              class="form-control"
+              rows="4"></textarea>
+
+</div>
+            <button type="submit"
+                    class="btn btn-dark">
+
+                Сохранить
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="closeProfileModal()">
+
+                Отмена
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="profile-section">
+
+    <h3>Последние записи</h3>
+
+    @{
+        var bookings =
+            ViewBag.LastBookings as List<Consultations.Models.Booking>;
+    }
+
+    @if (bookings != null && bookings.Any())
+    {
+        @foreach (var booking in bookings)
+        {
+            <div class="profile-booking">
+
+                <div class="profile-booking-title">
+                    @booking.TeacherName
+                </div>
+
+                <div>
+                    Предмет: @booking.Subject
+                </div>
+
+                <div>
+                    Дата: @booking.Date
+                </div>
+
+                <div>
+                    Время: @booking.Time
+                </div>
+
+            </div>
+        }
+    }
+    else
+    {
+        <div class="booking-empty">
+            Записей пока нет
+        </div>
+    }
+
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+<script>
+
+let cropper;
+
+const avatarInput =
+    document.querySelector("#profileModal #avatarInput");
+
+avatarInput.addEventListener("change", function (e)
+{
+    const file = e.target.files[0];
+
+    if (!file)
+        return;
+
+    const reader = new FileReader();
+
+    reader.onload = function (event)
+    {
+        const image =
+            document.getElementById("cropImage");
+
+        image.src = event.target.result;
+
+        document.getElementById("cropModal").style.display =
+            "block";
+
+        if (cropper)
+        {
+            cropper.destroy();
+        }
+
+        image.onload = function ()
+        {
+            cropper = new Cropper(image,
+            {
+                aspectRatio: 1,
+                viewMode: 1,
+                dragMode: "move",
+                background: false,
+                cropBoxResizable: false,
+                cropBoxMovable: false
+            });
+        };
+    };
+
+    reader.readAsDataURL(file);
+});
+avatarInput.addEventListener("change", function(e)
+{
+    const file = e.target.files[0];
+
+    if (!file)
+        return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event)
+    {
+        const preview =
+            document.getElementById("avatarPreview");
+
+        preview.src =
+            event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+document
+.getElementById("saveCropBtn")
+.addEventListener("click", async function ()
+{
+    if (!cropper)
+        return;
+
+    const canvas =
+        cropper.getCroppedCanvas({
+            width: 400,
+            height: 400
+        });
+
+    const image =
+        canvas.toDataURL("image/png");
+
+    const response =
+        await fetch(
+            "/Profile/UploadCroppedAvatar",
+            {
+                method: "POST",
+                headers:
+                {
+                    "Content-Type":
+                    "application/x-www-form-urlencoded"
+                },
+                body:
+                    "image=" +
+                    encodeURIComponent(image)
+            });
+
+    const result =
+        await response.json();
+
+    if (result.success)
+    {
+        location.reload();
+    }
+    else
+    {
+        alert("Ошибка загрузки");
+    }
+});
+
+</script>
+<script>
+
+function openProfileModal()
+{
+    document
+        .getElementById("profileModal")
+        .style.display = "block";
+}
+
+function closeProfileModal()
+{
+    document
+        .getElementById("profileModal")
+        .style.display = "none";
+}
+
+</script>

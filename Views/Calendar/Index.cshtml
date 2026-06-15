@@ -1,0 +1,443 @@
+@model List<Consultations.Models.Teacher>
+
+@{
+    ViewData["Title"] = "Календарь";
+}
+
+<div class="page-header">
+    <h2>Календарь консультаций</h2>
+    <p>
+        Выберите преподавателя, дату и удобное время
+    </p>
+</div>
+
+<div class="calendar-layout">
+
+    <div class="calendar-sidebar">
+
+        <div class="calendar-card">
+
+            @{
+    int today = DateTime.Now.Day;
+
+    int daysInMonth =
+        DateTime.DaysInMonth(
+            DateTime.Now.Year,
+            DateTime.Now.Month);
+}
+
+<div class="calendar-month">
+    @DateTime.Now.ToString("MMMM yyyy")
+</div>
+
+<div class="calendar-grid">
+
+@for (int i = 1; i <= daysInMonth; i++)
+{
+    bool isPast = i < today;
+
+    if (isPast)
+    {
+        <div class="calendar-day disabled-day">
+            @i
+        </div>
+    }
+    else
+    {
+        <div class="calendar-day"
+             onclick="selectDay(@i, this)">
+            @i
+        </div>
+    }
+}
+
+</div>
+
+        </div>
+
+        <div class="calendar-card">
+
+            <label>Преподаватель</label>
+
+           <select id="teacherSelect" class="form-select">
+            
+    <option value="">
+        Выберите преподавателя
+    </option>
+
+    @foreach (var teacher in Model)
+{
+    if (ViewBag.SelectedTeacherId != null &&
+        (int)ViewBag.SelectedTeacherId == teacher.Id)
+    {
+        <option
+            selected
+            value="@teacher.Id"
+            data-subject="@teacher.Subject"
+            data-times="@teacher.AvailableTimes">
+
+            @teacher.FullName
+
+        </option>
+    }
+    else
+    {
+        <option
+            value="@teacher.Id"
+            data-subject="@teacher.Subject"
+            data-times="@teacher.AvailableTimes">
+
+            @teacher.FullName
+
+        </option>
+    }
+}
+
+</select>
+
+        </div>
+
+        <div class="calendar-card">
+
+            <label>Дисциплина</label>
+
+            <select class="form-select">
+
+    <option>Все дисциплины</option>
+
+    <option>Математика</option>
+
+    <option>Английский язык</option>
+
+    <option>Информатика</option>
+
+    <option>Физика</option>
+
+    <option>Python</option>
+
+    <option>Базы данных</option>
+
+    <option>Маркетинг</option>
+
+    <option>Микроэкономика</option>
+
+</select>
+
+        </div>
+
+    </div>
+
+    <div class="calendar-content">
+
+    <div class="booking-card">
+
+        <div class="booking-title">
+            Запись на консультацию
+        </div>
+
+        <div id="bookingInfo">
+
+            <div class="booking-empty">
+                Выберите преподавателя и дату
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<div id="successModal" class="success-modal">
+
+    <div class="success-window">
+
+
+        <div class="success-title">
+            Запись создана
+        </div>
+
+        <div class="success-text">
+            Ваша консультация успешно забронирована.
+        </div>
+
+        <button
+            class="success-btn"
+            onclick="closeModal()">
+
+            Отлично
+        </button>
+
+    </div>
+
+</div>
+</div>
+<script>
+const isAuthorized =
+'@(Context.Session.GetString("UserEmail") != null ? "true" : "false")';
+</script>
+<script>
+
+async function selectDay(day, element)
+{
+    document
+        .querySelectorAll(".calendar-day")
+        .forEach(x => x.classList.remove("selected-day"));
+
+    element.classList.add("selected-day");
+
+    const teacher =
+        document.getElementById("teacherSelect").value;
+
+    if (teacher === "")
+    {
+        document.getElementById("bookingInfo").innerHTML =
+            "<div class='booking-empty'>Сначала выберите преподавателя</div>";
+        return;
+    }
+
+    const selectedOption =
+        document.getElementById("teacherSelect").selectedOptions[0];
+
+    let times =
+        selectedOption.dataset.times.split(",");
+
+    let subject =
+        selectedOption.dataset.subject;
+
+    const teacherName =
+        selectedOption.text.trim();
+
+    const date = day + " июня";
+
+    const response =
+        await fetch(
+            `/Calendar/GetBookedTimes?teacherName=${encodeURIComponent(teacherName)}&date=${encodeURIComponent(date)}`
+        );
+
+    const bookedTimes =
+        await response.json();
+
+    let html =
+    `
+    <div class="booking-info">
+
+        <div class="booking-row">
+            <b>Преподаватель:</b> ${teacherName}
+        </div>
+
+        <div class="booking-row">
+            <b>Дата:</b> ${date}
+        </div>
+
+        <div class="booking-row">
+            <b>Предмет:</b> ${subject}
+        </div>
+
+        <div class="booking-row">
+            <b>Выберите время:</b>
+        </div>
+
+        <div class="times-grid">
+    `;
+
+    for (let time of times)
+    {
+        if (!bookedTimes.includes(time))
+        {
+            html += `
+                <button
+                    class="slot-btn"
+                    onclick="selectTime('${time}')">
+
+                    ${time}
+
+                </button>
+            `;
+        }
+    }
+
+    html += `
+        </div>
+
+        <div id="selectedTimeInfo"></div>
+
+    </div>
+    `;
+
+    document.getElementById("bookingInfo").innerHTML = html;
+}
+function selectTime(time)
+{
+    const teacherName =
+        document.getElementById("teacherSelect")
+        .selectedOptions[0]
+        .text
+        .trim();
+
+    const selectedOption =
+        document.getElementById("teacherSelect")
+        .selectedOptions[0];
+
+    const subject =
+        selectedOption.dataset.subject;
+
+    let buttonHtml = "";
+
+    if (isAuthorized === "true")
+    {
+        buttonHtml = `
+            <button
+                class="confirm-btn"
+                onclick="saveBooking('${time}')">
+
+                Подтвердить запись
+
+            </button>
+        `;
+    }
+    else
+    {
+        buttonHtml = `
+            <button
+                class="confirm-btn"
+                onclick="window.location='/Account/Login'">
+
+                Войдите для записи
+
+            </button>
+        `;
+    }
+
+    document.getElementById("selectedTimeInfo").innerHTML =
+    `
+        <div class="confirm-box">
+
+            <div>
+                <b>Преподаватель:</b> ${teacherName}
+            </div>
+
+            <div>
+                <b>Предмет:</b> ${subject}
+            </div>
+
+            <div>
+                <b>Время:</b> ${time}
+            </div>
+
+            ${buttonHtml}
+
+        </div>
+    `;
+}
+
+function showModal(title, text)
+{
+    document.querySelector(".success-title").innerHTML =
+        title;
+
+    document.querySelector(".success-text").innerHTML =
+        text;
+
+    document
+        .getElementById("successModal")
+        .classList.add("show");
+}
+
+function saveBooking(time)
+{
+    const selectedOption =
+        document.getElementById("teacherSelect")
+        .selectedOptions[0];
+
+    const teacherName =
+        selectedOption.text.trim();
+
+    const subject =
+        selectedOption.dataset.subject;
+
+    const date =
+        document.querySelector(".selected-day").innerText + " июня";
+
+    fetch("/Calendar/CreateBooking", {
+    method: "POST",
+    headers: {
+        "Content-Type":
+            "application/x-www-form-urlencoded"
+    },
+    body:
+        "teacherName=" + encodeURIComponent(teacherName)
+        + "&subject=" + encodeURIComponent(subject)
+        + "&date=" + encodeURIComponent(date)
+        + "&time=" + encodeURIComponent(time)
+})
+.then(response => response.json())
+.then(data =>
+{
+   if (data.success)
+{
+    showModal(
+        "Запись создана",
+        "Ваша консультация успешно забронирована."
+    );
+}
+else
+{
+    showModal(
+        "Ошибка",
+        data.message || "Не удалось создать запись"
+    );
+}
+});
+}
+function closeModal()
+{
+    document
+        .getElementById("successModal")
+        .classList.remove("show");
+}
+function autoSelectTeacher()
+{
+    const teacherId = "@ViewBag.SelectedTeacherId";
+
+    if (teacherId === "")
+        return;
+
+    const select =
+        document.getElementById("teacherSelect");
+
+    select.value = teacherId;
+
+    const selectedOption =
+        select.selectedOptions[0];
+
+    if (!selectedOption)
+        return;
+
+    const subject =
+        selectedOption.dataset.subject;
+
+    document.getElementById("bookingInfo").innerHTML =
+    `
+        <div class="booking-info">
+
+            <div class="booking-row">
+                <b>Преподаватель:</b>
+                ${selectedOption.text.trim()}
+            </div>
+
+            <div class="booking-row">
+                <b>Предмет:</b>
+                ${subject}
+            </div>
+
+            <div class="booking-empty">
+                Теперь выберите дату
+            </div>
+
+        </div>
+    `;
+}
+window.addEventListener("load", function ()
+{
+    autoSelectTeacher();
+});
+</script>

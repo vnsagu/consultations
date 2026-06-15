@@ -1,0 +1,112 @@
+﻿@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>SmartKids</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var path = Context.Request.Path;
+    }
+
+    <div class="sidebar">
+
+        <div class="logo-block">
+            <div class="logo-square">K</div>
+
+            <div>
+                <div class="logo-title">
+                    SmartKids
+                </div>
+
+                <div class="logo-version">
+                    v1.0.0
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">
+            НАВИГАЦИЯ
+        </div>
+
+       <a href="/"
+        class="menu-item @(path == "/" ? "active" : "")">
+            Главная
+        </a>
+
+        <a href="/Consultations"
+        class="menu-item @(path.StartsWithSegments("/Consultations") ? "active" : "")">
+            Преподаватели
+        </a>
+
+        <a href="/Calendar" class="menu-item">
+            Календарь
+        </a>
+
+        <div class="section-title">
+            ЛИЧНОЕ
+        </div>
+
+        <a href="/MyBookings" class="menu-item">
+    Мои записи
+</a>
+
+        @if (Context.Session.GetString("UserName") != null)
+{
+    <div class="user-panel">
+
+    <a href="/Profile"
+       class="profile-link">
+
+        <div class="user-name">
+            @Context.Session.GetString("UserName")
+        </div>
+
+        <div class="user-email">
+            @Context.Session.GetString("UserEmail")
+        </div>
+
+    </a>
+
+    <a href="/Account/Logout"
+       class="logout">
+
+        Выйти
+
+    </a>
+
+</div>
+}
+else
+{
+    <div class="user-panel">
+    <div class="auth-menu">
+    <a href="/Account/Login" class="auth-menu-btn">
+        Войти
+    </a>
+
+    <a href="/Account/Register" class="auth-menu-btn">
+        Регистрация
+    </a>
+</div>
+
+    </div>
+}
+
+    </div>
+
+    <div class="main-content">
+        @RenderBody()
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+@model Consultations.Models.Teacher
+
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="teacher-page">
+
+    <div class="teacher-card">
+
+        <div class="teacher-header">
+
+            <img class="teacher-avatar-photo"
+     src="/images/teachers/@Model.Avatar"
+     alt="@Model.FullName">
+
+            <div>
+
+                <h1>@Model.FullName</h1>
+
+                <div class="teacher-subject">
+                    @Model.Subject
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="teacher-grid">
+
+            <div class="teacher-info-card">
+
+                <h4>Возраст</h4>
+
+                <p>@Model.Age лет</p>
+
+            </div>
+
+            <div class="teacher-info-card">
+
+                <h4>Образование</h4>
+
+                <p>@Model.Education</p>
+
+            </div>
+
+            <div class="teacher-info-card">
+
+                <h4>Стоимость</h4>
+
+                <p>@Model.Price ₽</p>
+
+            </div>
+
+        </div>
+
+        <div class="teacher-about">
+
+            <h3>О преподавателе</h3>
+
+            <p>@Model.About</p>
+
+        </div>
+
+        <a class="book-btn"
+           href="/Calendar?teacherId=@Model.Id">
+
+            Записаться на консультацию
+
+        </a>
+
+    </div>
+
+</div>
+

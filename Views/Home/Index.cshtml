@@ -1,0 +1,79 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="dashboard">
+
+    <div class="welcome-card">
+        <h2>Добро пожаловать, Иван!</h2>
+        <p>Выберите раздел для начала работы</p>
+    </div>
+
+    <div class="stats-row">
+
+        <div class="stat-card">
+            <div class="stat-label">Преподаватели</div>
+            <div class="stat-number">@ViewBag.TeachersCount</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Доступных слотов</div>
+            <div class="stat-number">@ViewBag.AvailableSlotsCount</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Всего записей</div>
+            <div class="stat-number">@ViewBag.BookingsCount</div>
+        </div>
+
+    </div>
+
+    <div class="action-row">
+
+       <a href="/Consultations" class="action-link">
+    <div class="action-card">
+        <h4>Преподаватели</h4>
+        <p>Выбрать и записаться</p>
+    </div>
+</a>
+
+<a href="/Calendar" class="action-link">
+    <div class="action-card">
+        <h4>Календарь</h4>
+        <p>Найти свободное время</p>
+    </div>
+</a>
+
+    </div>
+
+    <div class="how-card">
+
+        <h4>Как это работает</h4>
+
+        <div class="steps">
+
+            <div class="step">
+                <span>1</span>
+                Войдите в систему
+            </div>
+
+            <div class="step">
+                <span>2</span>
+                Выберите преподавателя
+            </div>
+
+            <div class="step">
+                <span>3</span>
+                Найдите слот
+            </div>
+
+            <div class="step">
+                <span>4</span>
+                Забронируйте
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

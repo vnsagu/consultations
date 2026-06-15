@@ -1,0 +1,164 @@
+@model List<Consultations.Models.Teacher>
+
+@{
+ViewData["Title"] = "Преподаватели";
+}
+
+<div class="page-header">
+    <h2>Преподаватели</h2>
+    <p>@Model.Count преподавателей доступно</p>
+</div>
+
+<div class="filter-box">
+
+<h5>Популярные дисциплины</h5>
+
+<div class="subjects-short">
+
+    <a href="/Consultations" class="tag">Все дисциплины</a>
+
+    <a href="/Consultations?subject=Математика" class="tag">
+        Математика
+    </a>
+
+    <a href="/Consultations?subject=Английский язык" class="tag">
+        Английский язык
+    </a>
+
+    <a href="/Consultations?subject=Информатика" class="tag">
+        Информатика
+    </a>
+
+    <button id="moreBtn"
+            class="more-btn"
+            onclick="toggleSubjects()">
+        Ещё...
+    </button>
+
+</div>
+
+<div id="allSubjects" class="subjects-hidden">
+
+    <a href="/Consultations?subject=Физика" class="tag">
+        Физика
+    </a>
+
+    <a href="/Consultations?subject=Python" class="tag">
+        Программирование на Python
+    </a>
+
+    <a href="/Consultations?subject=Базы данных" class="tag">
+        Базы данных
+    </a>
+
+    <a href="/Consultations?subject=Маркетинг" class="tag">
+        Маркетинг
+    </a>
+
+    <a href="/Consultations?subject=Микроэкономика" class="tag">
+        Микроэкономика
+    </a>
+
+</div>
+
+</div>
+
+<div style="margin-bottom:20px;">
+
+<input type="text"
+       id="searchInput"
+       placeholder="Поиск преподавателя..."
+       style="
+            width:300px;
+            padding:12px;
+            border:2px solid #222;
+            border-radius:10px;">
+
+</div>
+
+<div class="teachers-grid">
+
+@foreach (var teacher in Model)
+{ <div class="teacher-card">
+
+    <div class="teacher-avatar">
+        @teacher.FullName.Substring(0,1)
+    </div>
+
+    <div class="teacher-info">
+
+        <h4>@teacher.FullName</h4>
+
+        <div class="teacher-description">
+            @teacher.Description
+        </div>
+
+        <div class="teacher-footer">
+
+            <div class="teacher-price">
+                @teacher.Price ₽
+            </div>
+
+            <a class="btn btn-dark"
+            href="/Consultations/Details/@teacher.Id">
+                Подробнее
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+}
+
+</div>
+
+<script>
+
+function toggleSubjects()
+{
+    const block = document.getElementById("allSubjects");
+    const btn = document.getElementById("moreBtn");
+
+    if (block.style.display === "flex")
+    {
+        block.style.display = "none";
+        btn.innerText = "Ещё...";
+    }
+    else
+    {
+        block.style.display = "flex";
+        btn.innerText = "Скрыть";
+    }
+}
+
+document
+.getElementById("searchInput")
+.addEventListener("keyup", function () {
+
+    let value =
+        this.value.toLowerCase();
+
+    let cards =
+        document.querySelectorAll(".teacher-card");
+
+    cards.forEach(card => {
+
+        let text =
+            card.innerText.toLowerCase();
+
+        if (text.includes(value))
+        {
+            card.style.display = "";
+        }
+        else
+        {
+            card.style.display = "none";
+        }
+
+    });
+
+});
+
+</script>
